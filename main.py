@@ -1,37 +1,46 @@
 # M0: Mini Proyecto - Generador de Contraseñas
-# importo modulo con clase de generar mi clave
 import cadena as cdn
 
-# Variables
+# Variables base
 mayusculas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 minusculas = "abcdefghijklmnopqrstuvwxyz"
 numeros = "0123456789"
-alfanumerico = minusculas+numeros
+alfanumerico = minusculas + numeros
 simbolos = "!@#$%^&*()-_=+[]{};:,.<>/?"
-cantidad_simbolo = 0
 
-#Entrada de Datos
-cantidad_caracteres = int(input("Cantidad de Caracteres a Generar: "))
-cantidad_mayusculas = int(input("Cantidad de Caracteres Mayusculas a Generar: "))
-utiliza_simbolo = bool(input("Utiliza simbolo, ej:(1=Si / 2=No ): "))
+# Entrada de datos
+try:
+    cantidad_caracteres = int(input("Cantidad total de caracteres: "))
+    cantidad_mayusculas = int(input("Cantidad de mayúsculas: "))
+    usa_simbolo = input("¿Usa símbolo? (1=Sí / 2=No): ").strip()
 
-if utiliza_simbolo:
-    cantidad_simbolo =  1
+    # Validación básica
+    if usa_simbolo not in ("1", "2"):
+        print("Opción inválida, debe ser 1 o 2.")
+        exit()
 
-# Proceso 
-# Calcula cantidad de Caracteres
-numero_caracteres = cantidad_caracteres - cantidad_mayusculas - cantidad_simbolo
+    cantidad_simbolo = 1 if usa_simbolo == "1" else 0
 
-# Generacion de cadenas
-cadena_caracteres_alfanumerico = cdn.generar_clave(alfanumerico,numero_caracteres)
-cadena_caracteres_mayuscula = cdn.generar_clave(mayusculas,cantidad_mayusculas)
-cadena_simbolo = cdn.generar_clave(simbolos,cantidad_simbolo)
-cadena_completa = cadena_caracteres_alfanumerico+cadena_caracteres_mayuscula+cadena_simbolo
+except ValueError:
+    print("Valor incorrecto, se esperaban números.")
+    exit()
 
-Clave_generada = cdn.generar_clave(cadena_completa,cantidad_caracteres)
+# Verificar que la suma no supere el total
+if cantidad_mayusculas + cantidad_simbolo > cantidad_caracteres:
+    print("La suma de mayúsculas y símbolos supera el total de caracteres.")
+    exit()
 
-# Clave Generada - Salida de Datos
-print(f"La clave generada es: {Clave_generada}")
+# Cálculo del resto
+cantidad_alfanum = cantidad_caracteres - cantidad_mayusculas - cantidad_simbolo
 
+# Generación de segmentos
+segmento_alfanum = cdn.generar_clave(alfanumerico, cantidad_alfanum)
+segmento_mayus = cdn.generar_clave(mayusculas, cantidad_mayusculas)
+segmento_simbolo = cdn.generar_clave(simbolos, cantidad_simbolo)
 
+# Unión y remezcla
+cadena_completa = segmento_alfanum + segmento_mayus + segmento_simbolo
+clave_generada = cdn.generar_clave(cadena_completa, cantidad_caracteres)
 
+# Salida
+print(f"La clave generada es: {clave_generada}")
